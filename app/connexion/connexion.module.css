@@ -1,0 +1,397 @@
+
+.page {
+  --rouge: #ad2039;
+  --jaune: #ffc629;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 10px;
+  overflow: hidden;
+  background: #fffaf0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.background {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+
+  background-image: url("/fond-afaka.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+
+  filter: none;
+}
+
+.voile {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.contenu {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+
+.entete {
+  width: 7cm;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 12px;
+}
+
+.identite {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  transform: translateX(0);
+}
+
+.logo {
+  display: block;
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.nomOrganisation {
+  padding-left: 10px;
+  border-left: 3px solid var(--rouge);
+}
+
+.nomOrganisation h2 {
+  margin: 0;
+  color: var(--rouge);
+  font-size: clamp(35px, 4vw, 44px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+
+/* FORMULAIRE : dimensions et cadrage */
+.formulaire {
+  width: 7cm;
+  min-width: 7cm;
+  height: 9cm;
+  min-height: 9cm;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+
+  margin: 0 auto;
+  padding: 14px;
+
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid var(--jaune);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(70, 20, 30, 0.20);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.formulaireEntete {
+  flex-shrink: 0;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.petiteCroix {
+  display: none;
+}
+
+.formulaireEntete h2 {
+  margin: 4px 0;
+  color: var(--rouge);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.formulaireEntete p {
+  margin: 4px 0;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* Champs de connexion : modèle de couleurs numéro 1 */
+.champAvecIcone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 0 12px;
+
+  background: #ffcc33;
+  border: 2px solid #bd1725;
+  border-radius: 12px;
+
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Icônes SVG entièrement rouges */
+.iconeChamp {
+  display: block;
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+
+  color: #bd1725;
+}
+
+/* Texte saisi dans les champs */
+.champAvecIcone input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #bd1725;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+/* Couleur du texte indicatif si un placeholder est ajouté */
+.champAvecIcone input::placeholder {
+  color: #bd1725;
+  opacity: 0.75;
+}
+
+/* Effet lorsque l'utilisateur clique dans un champ */
+.champAvecIcone:focus-within {
+  border-color: #bd1725;
+  box-shadow: 0 0 0 3px rgba(189, 23, 37, 0.18);
+}
+
+/* Évite le fond blanc ou bleu de l'autocomplétion */
+.champAvecIcone input:-webkit-autofill,
+.champAvecIcone input:-webkit-autofill:hover,
+.champAvecIcone input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #bd1725;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.champ label {
+  color: #39323a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.champ input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid #d9c8c8;
+  border-radius: 7px;
+  outline: none;
+  background: #fffdf9;
+  color: #243247;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.champ input:focus {
+  border-color: var(--rouge);
+  box-shadow: 0 0 0 2px rgba(173, 32, 57, 0.12);
+}
+
+/* Formulaire jaune translucide avec effet de flou */
+.formulaire {
+  background: rgba(255, 204, 51, 0.30);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(189, 23, 37, 0.35);
+  border-radius: 20px;
+
+  box-shadow: 0 8px 32px rgba(90, 50, 0, 0.12);
+}
+
+/* Champs jaunes avec bordures et symboles rouges */
+.champAvecIcone {
+  background: rgba(255, 204, 51, 0.88);
+  border: 2px solid #bd1725;
+  border-radius: 12px;
+}
+
+/* Icônes rouges */
+.iconeChamp {
+  color: #bd1725;
+}
+
+/* Texte saisi en rouge */
+.champAvecIcone input {
+  color: #bd1725;
+}
+
+.bouton {
+  width: 100%;
+  min-height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 3px;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: var(--rouge);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton:hover {
+  filter: brightness(1.08);
+}
+
+.bouton:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.erreur {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 6px;
+  border-radius: 6px;
+  background: #ffebeb;
+  color: #a1192c;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+
+
+
+.signature {
+  position: relative;
+  align-self: center;
+  width: 7cm;
+  margin-top: 14px;
+  text-align: center;
+  padding-bottom: 18px;
+}
+
+.signature h1 {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  color: #bd1725;
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: clamp(32px, 4vw, 43px);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  text-shadow: 1px 1px 1px rgba(100, 0, 0, 0.12);
+}
+
+.signature h1 span {
+  color: #bd1725;
+  font-weight: 900;
+  font-style: italic;
+}
+
+.signature h1::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  bottom: -13px;
+  width: 85%;
+  height: 15px;
+  border-top: 5px solid #ffc629;
+  border-radius: 50%;
+  transform: rotate(-7deg);
+}
+
+
+
+@media (max-width: 600px) {
+  .page {
+    padding: 8px 8px 30px;
+  }
+
+  .identite {
+    gap: 9px;
+  }
+
+  .logo {
+    width: 90px;
+    height: 90px;
+  }
+
+  .nomOrganisation {
+    padding-left: 10px;
+    border-left-width: 2px;
+  }
+
+  .nomOrganisation h2 {
+    font-size: clamp(34px, 9vw, 44px);
+    letter-spacing: 1px;
+  }
+
+  .formulaire {
+    width: 7cm;
+    min-width: 7cm;
+    height: 9cm;
+    min-height: 9cm;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .signature {
+    margin-top: 12px;
+  }
+
+  .signature h1 {
+    font-size: 34px;
+  }
+}

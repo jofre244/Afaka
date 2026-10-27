@@ -1,0 +1,165 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  INFIRMIER
+  STAGIAIRE
+}
+
+enum Sexe {
+  MASCULIN
+  FEMININ
+  AUTRE
+}
+
+enum StatutBeneficiaire {
+  ACTIF
+  INACTIF
+}
+
+enum StatutCas {
+  NOUVEAU
+  EN_COURS
+  RESOLU
+  FERME
+}
+
+enum StatutRendezVous {
+  PLANIFIE
+  EFFECTUE
+  ANNULE
+}
+
+
+model Utilisateur {
+  id                    Int      @id @default(autoincrement())
+  nom                   String   @db.VarChar(100)
+  prenom                String   @db.VarChar(100)
+  telephone             String?  @db.VarChar(30)
+  email                 String   @unique @db.VarChar(191)
+  motDePasse             String   @db.VarChar(255)
+  role                  Role     @default(STAGIAIRE)
+  actif                 Boolean  @default(true)
+  doitChangerMotDePasse Boolean  @default(false)
+  derniereConnexion     DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Beneficiaire {
+  id                Int                @id @default(autoincrement())
+  numeroDossier     String             @unique @db.VarChar(50)
+  nom               String             @db.VarChar(100)
+  prenom            String             @db.VarChar(100)
+  sexe              Sexe
+  dateNaissance     DateTime?
+  telephone         String?            @db.VarChar(30)
+  adresse           String?            @db.VarChar(255)
+  personneAContacter String?           @db.VarChar(150)
+  telephoneUrgence  String?            @db.VarChar(30)
+  statut            StatutBeneficiaire @default(ACTIF)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  casSanitaires     CasSanitaire[]
+  constantes        Constante[]
+  consultations     Consultation[]
+  traitements       Traitement[]
+  rendezVous        RendezVous[]
+}
+
+model CasSanitaire {
+  id               Int       @id @default(autoincrement())
+  beneficiaireId   Int
+  titre            String    @db.VarChar(150)
+  description      String    @db.Text
+  dateOuverture    DateTime  @default(now())
+  dateCloture      DateTime?
+  statut           StatutCas @default(NOUVEAU)
+  observations     String?   @db.Text
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+
+  @@index([beneficiaireId])
+  @@index([statut])
+}
+
+model Constante {
+  id               Int      @id @default(autoincrement())
+  beneficiaireId   Int
+  temperature      Float?
+  tensionArterielle String? @db.VarChar(20)
+  frequenceCardiaque Int?
+  frequenceRespiratoire Int?
+  saturationOxygene Float?
+  poids            Float?
+  taille           Float?
+  observations     String?  @db.Text
+  dateMesure       DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+
+  @@index([beneficiaireId, dateMesure])
+}
+
+model Consultation {
+  id               Int      @id @default(autoincrement())
+  beneficiaireId   Int
+  dateConsultation DateTime @default(now())
+  motif            String   @db.Text
+  diagnostic       String?  @db.Text
+  observations     String?  @db.Text
+  recommandations  String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+
+  @@index([beneficiaireId, dateConsultation])
+}
+
+model Traitement {
+  id               Int      @id @default(autoincrement())
+  beneficiaireId   Int
+  nom              String   @db.VarChar(150)
+  dosage           String?  @db.VarChar(100)
+  frequence        String?  @db.VarChar(100)
+  dateDebut        DateTime
+  dateFin          DateTime?
+  instructions     String?  @db.Text
+  actif            Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+
+  @@index([beneficiaireId])
+}
+
+model RendezVous {
+  id               Int               @id @default(autoincrement())
+  beneficiaireId   Int
+  dateHeure        DateTime
+  motif            String            @db.Text
+  statut           StatutRendezVous  @default(PLANIFIE)
+  observations     String?           @db.Text
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+
+  @@index([dateHeure, statut])
+  @@index([beneficiaireId])
+}
+

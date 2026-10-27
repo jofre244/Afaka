@@ -1,0 +1,340 @@
+
+.login-page {
+  --afaka-red: #bd201e;
+  --afaka-yellow: #ffbd00;
+  --afaka-cream: #fff6d9;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--afaka-cream);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.background-image {
+  position: absolute;
+  z-index: -2;
+  inset: -12px;
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 247, 220, 0.72),
+      rgba(255, 250, 235, 0.57)
+    ),
+    url("/fond-afaka.jpg");
+  background-size: cover;
+  background-position: center;
+  filter: blur(4px);
+  transform: scale(1.03);
+}
+
+.login-page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 242, 0.25),
+    rgba(255, 238, 174, 0.36)
+  );
+  pointer-events: none;
+}
+
+.branding {
+  width: min(100%, 1180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 12px auto 4px;
+}
+
+.logo {
+  width: 145px;
+  height: 145px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-separator {
+  width: 4px;
+  height: 112px;
+  background: var(--afaka-red);
+  border-radius: 4px;
+}
+
+.branding h1 {
+  margin: 0;
+  color: var(--afaka-red);
+  font-size: clamp(48px, 6.5vw, 88px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.login-content {
+  width: min(100%, 590px);
+  margin: 4px auto 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.login-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 30px 48px 42px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--afaka-yellow);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(108, 66, 13, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.login-card h2 {
+  margin: 0 0 10px;
+  text-align: center;
+  color: var(--afaka-red);
+  font-size: clamp(32px, 4vw, 43px);
+  font-weight: 800;
+}
+
+.subtitle {
+  margin: 0 0 26px;
+  color: #475569;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 72px;
+  box-sizing: border-box;
+  margin-bottom: 22px;
+  padding: 0 18px;
+  border: 1.5px solid #f3a900;
+  border-radius: 13px;
+  background: rgba(255, 253, 247, 0.9);
+}
+
+.field:focus-within {
+  border-color: var(--afaka-red);
+  box-shadow: 0 0 0 3px rgba(189, 32, 30, 0.1);
+}
+
+.field-icon {
+  width: 34px;
+  color: var(--afaka-red);
+  font-size: 28px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.field input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #243247;
+  font-size: 17px;
+}
+
+.field input::placeholder {
+  color: #858b96;
+}
+
+.show-password {
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 19px;
+}
+
+.login-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 70px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(100deg, #c91e20, #b91619);
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.login-button span {
+  font-size: 28px;
+}
+
+.login-button:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.login-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.form-message {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.form-message.error {
+  color: #b91c1c;
+}
+
+.form-message.success {
+  color: #15803d;
+}
+
+.slogan {
+  margin-top: 12px;
+  color: var(--afaka-red);
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: clamp(43px, 6vw, 70px);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.2;
+  transform: rotate(-5deg);
+  text-align: center;
+}
+
+.slogan::after {
+  content: "";
+  display: block;
+  width: 78%;
+  height: 6px;
+  margin: 4px auto 0;
+  background: var(--afaka-yellow);
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+
+.bottom-wave {
+  position: absolute;
+  z-index: 1;
+  left: -5%;
+  width: 110%;
+  pointer-events: none;
+}
+
+.yellow-wave {
+  bottom: -72px;
+  height: 150px;
+  background: var(--afaka-yellow);
+  border-radius: 48% 52% 0 0 / 28% 32% 0 0;
+  transform: rotate(-2deg);
+}
+
+.red-wave {
+  bottom: -105px;
+  height: 150px;
+  background: var(--afaka-red);
+  border-radius: 45% 55% 0 0 / 24% 30% 0 0;
+  transform: rotate(-2deg);
+}
+
+@media (max-width: 600px) {
+  .login-page {
+    padding: 18px 16px 35px;
+    overflow-y: auto;
+  }
+
+  .branding {
+    gap: 12px;
+    margin: 8px auto 24px;
+  }
+
+  .logo {
+    width: 82px;
+    height: 82px;
+  }
+
+  .brand-separator {
+    height: 64px;
+    width: 3px;
+  }
+
+  .branding h1 {
+    font-size: clamp(38px, 11vw, 58px);
+    letter-spacing: 1px;
+  }
+
+  .login-content {
+    width: 100%;
+    margin: 0 auto 100px;
+  }
+
+  .login-card {
+    padding: 26px 20px 28px;
+    border-radius: 16px;
+  }
+
+  .login-card h2 {
+    font-size: 32px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    margin-bottom: 22px;
+  }
+
+  .field {
+    height: 60px;
+    margin-bottom: 16px;
+    padding: 0 12px;
+  }
+
+  .field-icon {
+    width: 30px;
+    font-size: 23px;
+  }
+
+  .field input {
+    font-size: 15px;
+  }
+
+  .login-button {
+    min-height: 60px;
+    font-size: 17px;
+  }
+
+  .slogan {
+    margin-top: 20px;
+    font-size: 46px;
+  }
+
+  .yellow-wave {
+    bottom: -100px;
+  }
+
+  .red-wave {
+    bottom: -125px;
+  }
+}
