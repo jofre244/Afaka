@@ -5,8 +5,19 @@ import { hash } from "bcryptjs";
 import { prisma } from "../../../../lib/prisma";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-function verifierSession(token: string | undefined, secret: string) {
+type Role = "ADMIN" | "INFIRMIER" | "STAGIAIRE";
+
+type DonneesSession = {
+  id: number;
+  email: string;
+};
+
+function verifierSession(
+  token: string | undefined,
+  secret: string
+): DonneesSession | null {
   if (!token) return null;
 
   try {
@@ -14,132 +25,191 @@ function verifierSession(token: string | undefined, secret: string) {
     if (parts.length !== 2) return null;
 
     const [payload, signature] = parts;
-
-    const expectedSignature = createHmac("sha256", secret)
+    const attendue = createHmac("sha256", secret)
       .update(payload)
       .digest("base64url");
 
-    const received = Buffer.from(signature);
-    const expected = Buffer.from(expectedSignature);
+    const recueBuffer = Buffer.from(signature);
+    const attendueBuffer = Buffer.from(attendue);
 
     if (
-      received.length !== expected.length ||
-      !timingSafeEqual(received, expected)
+      recueBuffer.length !== attendueBuffer.length ||
+      !timingSafeEqual(recueBuffer, attendueBuffer)
     ) {
       return null;
     }
 
-    const data = JSON.parse(
+    const donnees = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8")
     );
 
     if (
-      typeof data.id !== "number" ||
-      typeof data.email !== "string" ||
-      data.role !== "ADMIN" ||
-      typeof data.expiresAt !== "number" ||
-      data.expiresAt <= Date.now()
+      typeof donnees.id !== "number" ||
+      typeof donnees.email !== "string" ||
+      donnees.role !== "ADMIN" ||
+      typeof donnees.expiresAt !== "number" ||
+      donnees.expiresAt <= Date.now()
     ) {
       return null;
     }
 
-    return { id: data.id, email: data.email };
+    return { id: donnees.id, email: donnees.email };
   } catch {
     return null;
   }
 }
 
+async function verifierAdministrateur(request: NextRequest) {
+  const secret = process.env.AUTH_SECRET;
+
+  if (!secret || secret.length < 32) {
+    return {
+      adminId: null,
+      reponse: NextResponse.json(
+        { message: "Configuration de sécurité incorrecte." },
+        { status: 500 }
+      ),
+    };
+  }
+
+  const session = verifierSession(
+    request.cookies.get("auth_session")?.value,
+    secret
+  );
+
+  if (!session) {
+    return {
+      adminId: null,
+      reponse: NextResponse.json(
+        { message: "Connexion administrateur requise." },
+        { status: 401 }
+      ),
+    };
+  }
+
+  const admin = await prisma.utilisateur.findUnique({
+    where: { id: session.id },
+    select: { id: true, email: true, role: true, actif: true },
+  });
+
+  if (
+    !admin ||
+    !admin.actif ||
+    admin.role !== "ADMIN" ||
+    admin.email !== session.email
+  ) {
+    return {
+      adminId: null,
+      reponse: NextResponse.json(
+        { message: "Accès administrateur refusé." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { adminId: admin.id, reponse: null };
+}
+
 function genererMotDePasseTemporaire() {
-  // 18 caractères hexadécimaux aléatoires, faciles à copier.
   return randomBytes(9).toString("hex");
 }
 
-export async function POST(request: NextRequest) {
+function reponseErreur(message: string, status: number) {
+  return NextResponse.json({ message }, { status });
+}
+
+// GET : liste des utilisateurs
+export async function GET(request: NextRequest) {
   try {
-    const secret = process.env.AUTH_SECRET;
+    const verification = await verifierAdministrateur(request);
+    if (verification.reponse) return verification.reponse;
 
-    if (!secret || secret.length < 32) {
-      return NextResponse.json(
-        { message: "La configuration de sécurité est incorrecte." },
-        { status: 500 }
-      );
-    }
-
-    const session = verifierSession(
-      request.cookies.get("auth_session")?.value,
-      secret
-    );
-
-    if (!session) {
-      return NextResponse.json(
-        { message: "Connexion administrateur requise." },
-        { status: 401 }
-      );
-    }
-
-    // Vérifier aussi en base que le compte est toujours actif et administrateur.
-    const admin = await prisma.utilisateur.findUnique({
-      where: { id: session.id },
-      select: { id: true, role: true, actif: true, email: true },
+    const utilisateurs = await prisma.utilisateur.findMany({
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        telephone: true,
+        email: true,
+        role: true,
+        actif: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
     });
 
-    if (
-      !admin ||
-      !admin.actif ||
-      admin.role !== "ADMIN" ||
-      admin.email !== session.email
-    ) {
-      return NextResponse.json(
-        { message: "Vous n'êtes pas autorisé à créer un utilisateur." },
-        { status: 403 }
-      );
+    return NextResponse.json(
+      { utilisateurs },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    console.error("Erreur GET utilisateurs :", error);
+    return reponseErreur("Impossible de charger les utilisateurs.", 500);
+  }
+}
+
+// POST : création d'un utilisateur
+export async function POST(request: NextRequest) {
+  try {
+    const verification = await verifierAdministrateur(request);
+    if (verification.reponse) return verification.reponse;
+
+    const body: unknown = await request.json().catch(() => null);
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reponseErreur("Les données envoyées sont invalides.", 400);
     }
 
-    const body = await request.json();
-
-    const nom = typeof body.nom === "string" ? body.nom.trim() : "";
-    const prenom = typeof body.prenom === "string" ? body.prenom.trim() : "";
+    const donnees = body as Record<string, unknown>;
+    const nom = typeof donnees.nom === "string" ? donnees.nom.trim() : "";
+    const prenom =
+      typeof donnees.prenom === "string" ? donnees.prenom.trim() : "";
     const telephone =
-      typeof body.telephone === "string" ? body.telephone.trim() : "";
-    const email =
-      typeof body.email === "string"
-        ? body.email.trim().toLowerCase()
+      typeof donnees.telephone === "string"
+        ? donnees.telephone.trim()
         : "";
-    const role = body.role;
+    const email =
+      typeof donnees.email === "string"
+        ? donnees.email.trim().toLowerCase()
+        : "";
+    const role = donnees.role;
 
     if (!nom || !prenom || !email || !role) {
-      return NextResponse.json(
-        { message: "Veuillez remplir le nom, le prénom, l'e-mail et la fonction." },
-        { status: 400 }
+      return reponseErreur(
+        "Le nom, le prénom, l'e-mail et la fonction sont obligatoires.",
+        400
       );
     }
 
     if (nom.length > 100 || prenom.length > 100) {
-      return NextResponse.json(
-        { message: "Le nom et le prénom ne doivent pas dépasser 100 caractères." },
-        { status: 400 }
+      return reponseErreur(
+        "Le nom et le prénom ne doivent pas dépasser 100 caractères.",
+        400
       );
     }
 
     if (telephone.length > 30) {
-      return NextResponse.json(
-        { message: "Le téléphone ne doit pas dépasser 30 caractères." },
-        { status: 400 }
+      return reponseErreur(
+        "Le téléphone ne doit pas dépasser 30 caractères.",
+        400
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 191) {
-      return NextResponse.json(
-        { message: "Veuillez saisir une adresse e-mail valide." },
-        { status: 400 }
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 191
+    ) {
+      return reponseErreur(
+        "Veuillez saisir une adresse e-mail valide.",
+        400
       );
     }
 
-    if (!["ADMIN", "INFIRMIER", "STAGIAIRE"].includes(role)) {
-      return NextResponse.json(
-        { message: "La fonction sélectionnée est invalide." },
-        { status: 400 }
-      );
+    if (
+      typeof role !== "string" ||
+      !["ADMIN", "INFIRMIER", "STAGIAIRE"].includes(role)
+    ) {
+      return reponseErreur("La fonction sélectionnée est invalide.", 400);
     }
 
     const existant = await prisma.utilisateur.findUnique({
@@ -148,14 +218,14 @@ export async function POST(request: NextRequest) {
     });
 
     if (existant) {
-      return NextResponse.json(
-        { message: "Cette adresse e-mail est déjà utilisée." },
-        { status: 409 }
+      return reponseErreur(
+        "Cette adresse e-mail est déjà utilisée.",
+        409
       );
     }
 
     const motDePasseTemporaire = genererMotDePasseTemporaire();
-    const motDePasseHache = await hash(motDePasseTemporaire, 12);
+    const motDePasse = await hash(motDePasseTemporaire, 12);
 
     const utilisateur = await prisma.utilisateur.create({
       data: {
@@ -163,8 +233,8 @@ export async function POST(request: NextRequest) {
         prenom,
         telephone: telephone || null,
         email,
-        motDePasse: motDePasseHache,
-        role,
+        motDePasse,
+        role: role as Role,
         actif: true,
         doitChangerMotDePasse: true,
       },
@@ -175,11 +245,11 @@ export async function POST(request: NextRequest) {
         telephone: true,
         email: true,
         role: true,
+        actif: true,
         createdAt: true,
       },
     });
 
-    // Le mot de passe en clair n'est renvoyé qu'une seule fois à l'administrateur.
     return NextResponse.json(
       {
         message: "Utilisateur créé avec succès.",
@@ -189,11 +259,275 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Erreur de création d'utilisateur :", error);
+    console.error("Erreur POST utilisateurs :", error);
+    return reponseErreur("Impossible de créer cet utilisateur.", 500);
+  }
+}
 
-    return NextResponse.json(
-      { message: "Impossible de créer cet utilisateur. Vérifiez les données et réessayez." },
-      { status: 500 }
+// PATCH : modification ou activation/désactivation
+export async function PATCH(request: NextRequest) {
+  try {
+    const verification = await verifierAdministrateur(request);
+    if (verification.reponse) return verification.reponse;
+
+    const body: unknown = await request.json().catch(() => null);
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reponseErreur("Les données envoyées sont invalides.", 400);
+    }
+
+    const donnees = body as Record<string, unknown>;
+    const id = donnees.id;
+
+    if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) {
+      return reponseErreur("Identifiant utilisateur invalide.", 400);
+    }
+
+    const utilisateurExistant = await prisma.utilisateur.findUnique({
+      where: { id },
+      select: { id: true, role: true, actif: true, email: true },
+    });
+
+    if (!utilisateurExistant) {
+      return reponseErreur("Utilisateur introuvable.", 404);
+    }
+
+    // Désactiver ou réactiver un compte
+    if (donnees.action === "toggle") {
+      if (id === verification.adminId && utilisateurExistant.actif) {
+        return reponseErreur(
+          "Vous ne pouvez pas désactiver votre propre compte.",
+          400
+        );
+      }
+
+      if (
+        utilisateurExistant.role === "ADMIN" &&
+        utilisateurExistant.actif
+      ) {
+        const adminsActifs = await prisma.utilisateur.count({
+          where: { role: "ADMIN", actif: true },
+        });
+
+        if (adminsActifs <= 1) {
+          return reponseErreur(
+            "Impossible de désactiver le dernier administrateur actif.",
+            400
+          );
+        }
+      }
+
+      const utilisateur = await prisma.utilisateur.update({
+        where: { id },
+        data: { actif: !utilisateurExistant.actif },
+        select: {
+          id: true,
+          nom: true,
+          prenom: true,
+          telephone: true,
+          email: true,
+          role: true,
+          actif: true,
+          createdAt: true,
+        },
+      });
+
+      return NextResponse.json({
+        message: utilisateur.actif
+          ? "Compte réactivé avec succès."
+          : "Compte désactivé avec succès.",
+        utilisateur,
+      });
+    }
+
+    // Modifier les informations du compte
+    const nom = typeof donnees.nom === "string" ? donnees.nom.trim() : "";
+    const prenom =
+      typeof donnees.prenom === "string" ? donnees.prenom.trim() : "";
+    const telephone =
+      typeof donnees.telephone === "string"
+        ? donnees.telephone.trim()
+        : "";
+    const email =
+      typeof donnees.email === "string"
+        ? donnees.email.trim().toLowerCase()
+        : "";
+    const role = donnees.role;
+
+    if (!nom || !prenom || !email || !role) {
+      return reponseErreur(
+        "Le nom, le prénom, l'e-mail et la fonction sont obligatoires.",
+        400
+      );
+    }
+
+    if (nom.length > 100 || prenom.length > 100) {
+      return reponseErreur(
+        "Le nom et le prénom ne doivent pas dépasser 100 caractères.",
+        400
+      );
+    }
+
+    if (telephone.length > 30) {
+      return reponseErreur(
+        "Le téléphone ne doit pas dépasser 30 caractères.",
+        400
+      );
+    }
+
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 191
+    ) {
+      return reponseErreur("Adresse e-mail invalide.", 400);
+    }
+
+    if (
+      typeof role !== "string" ||
+      !["ADMIN", "INFIRMIER", "STAGIAIRE"].includes(role)
+    ) {
+      return reponseErreur(
+        "La fonction sélectionnée est invalide.",
+        400
+      );
+    }
+
+    if (id === verification.adminId && role !== "ADMIN") {
+      return reponseErreur(
+        "Vous ne pouvez pas retirer votre propre rôle administrateur.",
+        400
+      );
+    }
+
+    if (
+      utilisateurExistant.role === "ADMIN" &&
+      role !== "ADMIN" &&
+      utilisateurExistant.actif
+    ) {
+      const adminsActifs = await prisma.utilisateur.count({
+        where: { role: "ADMIN", actif: true },
+      });
+
+      if (adminsActifs <= 1) {
+        return reponseErreur(
+          "Impossible de retirer le rôle du dernier administrateur actif.",
+          400
+        );
+      }
+    }
+
+    const emailExistant = await prisma.utilisateur.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    if (emailExistant && emailExistant.id !== id) {
+      return reponseErreur(
+        "Cette adresse e-mail est déjà utilisée.",
+        409
+      );
+    }
+
+    const utilisateur = await prisma.utilisateur.update({
+      where: { id },
+      data: {
+        nom,
+        prenom,
+        telephone: telephone || null,
+        email,
+        role: role as Role,
+      },
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        telephone: true,
+        email: true,
+        role: true,
+        actif: true,
+        createdAt: true,
+      },
+    });
+
+    return NextResponse.json({
+      message: "Utilisateur modifié avec succès.",
+      utilisateur,
+    });
+  } catch (error) {
+    console.error("Erreur PATCH utilisateurs :", error);
+    return reponseErreur("Impossible de traiter cette action.", 500);
+  }
+}
+
+// DELETE : suppression d'un utilisateur
+export async function DELETE(request: NextRequest) {
+  try {
+    const verification = await verifierAdministrateur(request);
+    if (verification.reponse) return verification.reponse;
+
+    const body: unknown = await request.json().catch(() => null);
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reponseErreur("Les données envoyées sont invalides.", 400);
+    }
+
+    const donnees = body as Record<string, unknown>;
+    const id = donnees.id;
+
+    if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) {
+      return reponseErreur("Identifiant utilisateur invalide.", 400);
+    }
+
+    // Empêcher l'administrateur de supprimer son propre compte.
+    if (id === verification.adminId) {
+      return reponseErreur(
+        "Vous ne pouvez pas supprimer votre propre compte.",
+        400
+      );
+    }
+
+    const utilisateur = await prisma.utilisateur.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        role: true,
+        actif: true,
+      },
+    });
+
+    if (!utilisateur) {
+      return reponseErreur("Utilisateur introuvable.", 404);
+    }
+
+    // Conserver au moins un administrateur actif.
+    if (utilisateur.role === "ADMIN" && utilisateur.actif) {
+      const adminsActifs = await prisma.utilisateur.count({
+        where: { role: "ADMIN", actif: true },
+      });
+
+      if (adminsActifs <= 1) {
+        return reponseErreur(
+          "Impossible de supprimer le dernier administrateur actif.",
+          400
+        );
+      }
+    }
+
+    await prisma.utilisateur.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({
+      message: `Le compte de ${utilisateur.prenom} ${utilisateur.nom} a été supprimé.`,
+    });
+  } catch (error) {
+    console.error("Erreur DELETE utilisateur :", error);
+
+    return reponseErreur(
+      "Impossible de supprimer ce compte. Il est peut-être lié à des données existantes.",
+      500
     );
   }
 }

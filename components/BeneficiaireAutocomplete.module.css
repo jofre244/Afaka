@@ -1,0 +1,93 @@
+
+.conteneur {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.conteneur input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 6px 8px;
+  border: 1px solid #d9c5c3;
+  border-radius: 6px;
+  background: #fffdf9;
+  color: #54202d;
+  font: inherit;
+  outline: none;
+}
+
+.conteneur input:focus {
+  border-color: #ad2039;
+  box-shadow: 0 0 0 3px rgb(173 32 57 / 10%);
+}
+
+.conteneur input::placeholder {
+  color: #b39a98;
+  font-size: 10px;
+}
+
+.conteneur input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #e5c9c6;
+  border-radius: 8px;
+  background: #fffdf9;
+  box-shadow: 0 8px 22px rgb(60 20 30 / 14%);
+}
+
+.suggestion,
+.suggestionActive {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-bottom: 1px solid #f0e5df;
+  background: transparent;
+  color: #54202d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestion:last-child,
+.suggestionActive:last-child {
+  border-bottom: 0;
+}
+
+.suggestion:hover,
+.suggestionActive {
+  background: #fff0e8;
+}
+
+.suggestion strong,
+.suggestionActive strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.suggestion span,
+.suggestionActive span {
+  color: #8c6b69;
+  font-size: 10px;
+}
+
+.aucunResultat {
+  margin: 0;
+  padding: 12px;
+  color: #8c6b69;
+  font-size: 11px;
+}

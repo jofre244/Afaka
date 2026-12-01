@@ -3,6 +3,7 @@ CREATE TABLE `Utilisateur` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `nom` VARCHAR(100) NOT NULL,
     `prenom` VARCHAR(100) NOT NULL,
+    `telephone` VARCHAR(30) NULL,
     `email` VARCHAR(191) NOT NULL,
     `motDePasse` VARCHAR(255) NOT NULL,
     `role` ENUM('ADMIN', 'INFIRMIER', 'STAGIAIRE') NOT NULL DEFAULT 'STAGIAIRE',
@@ -28,6 +29,8 @@ CREATE TABLE `Beneficiaire` (
     `adresse` VARCHAR(255) NULL,
     `personneAContacter` VARCHAR(150) NULL,
     `telephoneUrgence` VARCHAR(30) NULL,
+    `telephoneParent` VARCHAR(30) NULL,
+    `classe` VARCHAR(50) NULL,
     `statut` ENUM('ACTIF', 'INACTIF') NOT NULL DEFAULT 'ACTIF',
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
@@ -99,6 +102,7 @@ CREATE TABLE `Traitement` (
     `dateDebut` DATETIME(3) NOT NULL,
     `dateFin` DATETIME(3) NULL,
     `instructions` TEXT NULL,
+    `prixTotal` DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `actif` BOOLEAN NOT NULL DEFAULT true,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
@@ -123,17 +127,41 @@ CREATE TABLE `RendezVous` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- AddForeignKey
-ALTER TABLE `CasSanitaire` ADD CONSTRAINT `CasSanitaire_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+-- CreateTable
+CREATE TABLE `ParametreAssociation` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `nom` VARCHAR(150) NOT NULL DEFAULT 'AFAKA',
+    `logoUrl` VARCHAR(500) NULL,
+    `adresse` VARCHAR(255) NULL,
+    `telephone` VARCHAR(30) NULL,
+    `email` VARCHAR(191) NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `PreferenceApplication` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `langue` VARCHAR(10) NOT NULL DEFAULT 'fr',
+    `theme` VARCHAR(20) NOT NULL DEFAULT 'CLAIR',
+    `formatDate` VARCHAR(30) NOT NULL DEFAULT 'DD/MM/YYYY',
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
-ALTER TABLE `Constante` ADD CONSTRAINT `Constante_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `CasSanitaire` ADD CONSTRAINT `CasSanitaire_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Consultation` ADD CONSTRAINT `Consultation_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Constante` ADD CONSTRAINT `Constante_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Traitement` ADD CONSTRAINT `Traitement_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Consultation` ADD CONSTRAINT `Consultation_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `RendezVous` ADD CONSTRAINT `RendezVous_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Traitement` ADD CONSTRAINT `Traitement_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `RendezVous` ADD CONSTRAINT `RendezVous_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -38,78 +37,95 @@ enum StatutRendezVous {
   ANNULE
 }
 
-
 model Utilisateur {
-  id                    Int      @id @default(autoincrement())
-  nom                   String   @db.VarChar(100)
-  prenom                String   @db.VarChar(100)
-  telephone             String?  @db.VarChar(30)
-  email                 String   @unique @db.VarChar(191)
-  motDePasse             String   @db.VarChar(255)
-  role                  Role     @default(STAGIAIRE)
-  actif                 Boolean  @default(true)
-  doitChangerMotDePasse Boolean  @default(false)
+  id                    Int            @id @default(autoincrement())
+  nom                   String         @db.VarChar(100)
+  prenom                String         @db.VarChar(100)
+  telephone             String?        @db.VarChar(30)
+  email                 String         @unique @db.VarChar(191)
+  motDePasse            String         @db.VarChar(255)
+  role                  Role           @default(STAGIAIRE)
+  actif                 Boolean        @default(true)
+  doitChangerMotDePasse Boolean        @default(false)
   derniereConnexion     DateTime?
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  consultationsCreees   Consultation[] @relation("ConsultationCreateur")
+  beneficiairesCrees    Beneficiaire[] @relation("BeneficiaireCreateur")
+  constantesCreees      Constante[]    @relation("ConstanteCreateur")
+  traitementsCrees      Traitement[]   @relation("TraitementCreateur")
+  rendezVousCrees       RendezVous[]   @relation("RendezVousCreateur")
 }
 
 model Beneficiaire {
-  id                Int                @id @default(autoincrement())
-  numeroDossier     String             @unique @db.VarChar(50)
-  nom               String             @db.VarChar(100)
-  prenom            String             @db.VarChar(100)
-  sexe              Sexe
-  dateNaissance     DateTime?
-  telephone         String?            @db.VarChar(30)
-  adresse           String?            @db.VarChar(255)
-  personneAContacter String?           @db.VarChar(150)
-  telephoneUrgence  String?            @db.VarChar(30)
-  statut            StatutBeneficiaire @default(ACTIF)
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  id                 Int                @id @default(autoincrement())
+  numeroDossier      String             @unique @db.VarChar(50)
+  nom                String             @db.VarChar(100)
+  prenom             String             @db.VarChar(100)
+    sexe               Sexe
+  dateNaissance      DateTime?
+  lieuNaissance      String?            @db.VarChar(150)
+  age                Int?
+  cycleScolaire      String?            @db.VarChar(100)
+  circuit            String?            @db.VarChar(100)
+  telephone          String?            @db.VarChar(30)
+  adresse            String?            @db.VarChar(255)
+  personneAContacter String?            @db.VarChar(150)
+  telephoneUrgence   String?            @db.VarChar(30)
+  telephoneParent    String?            @db.VarChar(30)
+  classe             String?            @db.VarChar(50)
+  statut             StatutBeneficiaire @default(ACTIF)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  createurId         Int?
+  createur           Utilisateur?       @relation("BeneficiaireCreateur", fields: [createurId], references: [id], onDelete: SetNull)
 
-  casSanitaires     CasSanitaire[]
-  constantes        Constante[]
-  consultations     Consultation[]
-  traitements       Traitement[]
-  rendezVous        RendezVous[]
+  casSanitaires CasSanitaire[]
+  constantes    Constante[]
+  consultations Consultation[]
+  traitements   Traitement[]
+  rendezVous    RendezVous[]
+
+  @@index([createurId])
 }
 
 model CasSanitaire {
-  id               Int       @id @default(autoincrement())
-  beneficiaireId   Int
-  titre            String    @db.VarChar(150)
-  description      String    @db.Text
-  dateOuverture    DateTime  @default(now())
-  dateCloture      DateTime?
-  statut           StatutCas @default(NOUVEAU)
-  observations     String?   @db.Text
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id             Int       @id @default(autoincrement())
+  beneficiaireId Int
+  titre          String    @db.VarChar(150)
+  description    String    @db.Text
+  dateOuverture  DateTime  @default(now())
+  dateCloture    DateTime?
+  statut         StatutCas @default(NOUVEAU)
+  observations   String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+  beneficiaire Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
 
   @@index([beneficiaireId])
   @@index([statut])
 }
 
 model Constante {
-  id               Int      @id @default(autoincrement())
-  beneficiaireId   Int
-  temperature      Float?
-  tensionArterielle String? @db.VarChar(20)
-  frequenceCardiaque Int?
+  id                    Int          @id @default(autoincrement())
+  beneficiaireId        Int
+  temperature           Float?
+  tensionArterielle     String?      @db.VarChar(20)
+  frequenceCardiaque    Int?
   frequenceRespiratoire Int?
-  saturationOxygene Float?
-  poids            Float?
-  taille           Float?
-  observations     String?  @db.Text
-  dateMesure       DateTime @default(now())
-  createdAt        DateTime @default(now())
+  saturationOxygene     Float?
+  poids                 Float?
+  taille                Float?
+  observations          String?      @db.Text
+  dateMesure            DateTime     @default(now())
+  createdAt             DateTime     @default(now())
+  createurId            Int?
+  createur              Utilisateur? @relation("ConstanteCreateur", fields: [createurId], references: [id], onDelete: SetNull)
 
-  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+  beneficiaire Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
 
+  @@index([createurId])
   @@index([beneficiaireId, dateMesure])
 }
 
@@ -124,42 +140,72 @@ model Consultation {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+  createurId Int?
+  createur   Utilisateur? @relation("ConsultationCreateur", fields: [createurId], references: [id], onDelete: SetNull)
+
+  beneficiaire Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
 
   @@index([beneficiaireId, dateConsultation])
+  @@index([createurId])
 }
 
 model Traitement {
-  id               Int      @id @default(autoincrement())
-  beneficiaireId   Int
-  nom              String   @db.VarChar(150)
-  dosage           String?  @db.VarChar(100)
-  frequence        String?  @db.VarChar(100)
-  dateDebut        DateTime
-  dateFin          DateTime?
-  instructions     String?  @db.Text
-  actif            Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id             Int       @id @default(autoincrement())
+  beneficiaireId Int
+  nom            String    @db.VarChar(150)
+  dosage         String?   @db.VarChar(100)
+  frequence      String?   @db.VarChar(100)
+  dateDebut      DateTime
+  dateFin        DateTime?
+  instructions   String?   @db.Text
+  prixTotal      Decimal   @default(0) @db.Decimal(10, 2)
+  actif          Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+  createurId Int?
+  createur   Utilisateur? @relation("TraitementCreateur", fields: [createurId], references: [id], onDelete: SetNull)
+
+  beneficiaire Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
 
   @@index([beneficiaireId])
+  @@index([createurId])
 }
 
 model RendezVous {
-  id               Int               @id @default(autoincrement())
-  beneficiaireId   Int
-  dateHeure        DateTime
-  motif            String            @db.Text
-  statut           StatutRendezVous  @default(PLANIFIE)
-  observations     String?           @db.Text
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id             Int              @id @default(autoincrement())
+  beneficiaireId Int
+  dateHeure      DateTime
+  motif          String           @db.Text
+  statut         StatutRendezVous @default(PLANIFIE)
+  observations   String?          @db.Text
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
-  beneficiaire     Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
+  createurId Int?
+  createur   Utilisateur? @relation("RendezVousCreateur", fields: [createurId], references: [id], onDelete: SetNull)
+
+  beneficiaire Beneficiaire @relation(fields: [beneficiaireId], references: [id], onDelete: Restrict)
 
   @@index([dateHeure, statut])
   @@index([beneficiaireId])
+  @@index([createurId])
 }
 
+model ParametreAssociation {
+  id        Int      @id @default(autoincrement())
+  nom       String   @default("AFAKA") @db.VarChar(150)
+  logoUrl   String?  @db.VarChar(500)
+  adresse   String?  @db.VarChar(255)
+  telephone String?  @db.VarChar(30)
+  email     String?  @db.VarChar(191)
+  updatedAt DateTime @updatedAt
+}
+
+model PreferenceApplication {
+  id         Int      @id @default(autoincrement())
+  langue     String   @default("fr") @db.VarChar(10)
+  theme      String   @default("CLAIR") @db.VarChar(20)
+  formatDate String   @default("DD/MM/YYYY") @db.VarChar(30)
+  updatedAt  DateTime @updatedAt
+}

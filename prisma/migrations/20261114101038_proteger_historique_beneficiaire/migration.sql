@@ -1,5 +1,17 @@
--- AlterTable
-ALTER TABLE `utilisateur` ADD COLUMN `telephone` VARCHAR(30) NULL;
+-- DropForeignKey
+ALTER TABLE `cassanitaire` DROP FOREIGN KEY `CasSanitaire_beneficiaireId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `constante` DROP FOREIGN KEY `Constante_beneficiaireId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `consultation` DROP FOREIGN KEY `Consultation_beneficiaireId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `rendezvous` DROP FOREIGN KEY `RendezVous_beneficiaireId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `traitement` DROP FOREIGN KEY `Traitement_beneficiaireId_fkey`;
 
 -- AddForeignKey
 ALTER TABLE `CasSanitaire` ADD CONSTRAINT `CasSanitaire_beneficiaireId_fkey` FOREIGN KEY (`beneficiaireId`) REFERENCES `Beneficiaire`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -1,0 +1,643 @@
+
+/* =========================================
+   PAGE PRINCIPALE
+========================================= */
+
+.page {
+  color: #4a2630;
+  padding: 26px;
+  min-width: 0;
+}
+
+.introduction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.surtitre {
+  display: inline-block;
+  color: #ad2039;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 7px;
+}
+
+.introduction h2 {
+  color: #7f172d;
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 0 0 8px;
+}
+
+.introduction p,
+.listeEntete p {
+  color: #826d70;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* =========================================
+   BOUTONS
+========================================= */
+
+.boutonPrincipal,
+.boutonSecondaire {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #ad2039;
+  border-radius: 12px;
+  padding: 12px 17px;
+  background: linear-gradient(135deg, #ad2039, #7e172c);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 13px #ad203926;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.boutonPrincipal:hover,
+.boutonSecondaire:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px #ad203936;
+}
+
+.boutonPrincipal:disabled,
+.boutonAnnuler:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   CARTE RESUME
+========================================= */
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 19px;
+  margin-bottom: 22px;
+  max-width: 290px;
+  background: #fffaf0;
+  border: 1px solid #f0dca6;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #57212b08;
+}
+
+.resumeIcone,
+.videIcone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #ad2039;
+  background: #fff0d1;
+}
+
+.resume span,
+.resume small {
+  display: block;
+  color: #8c7378;
+  font-size: 12px;
+}
+
+.resume strong {
+  display: block;
+  color: #8b1d33;
+  font-size: 26px;
+  margin: 3px 0;
+}
+
+/* =========================================
+   LISTE DES CONSULTATIONS
+========================================= */
+
+.liste {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #f0e5e3;
+  border-radius: 17px;
+  box-shadow: 0 8px 28px #57212b08;
+  overflow: hidden;
+}
+
+.listeEntete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 21px;
+  border-bottom: 1px solid #f3e9e7;
+}
+
+.listeEntete h3 {
+  margin: 0 0 6px;
+  color: #7f172d;
+  font-size: 17px;
+}
+
+.recherche {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(300px, 100%);
+  padding: 0 12px;
+  border: 1px solid #e9d5d5;
+  border-radius: 11px;
+  color: #ad2039;
+  background: #fffdf9;
+}
+
+.recherche span {
+  font-size: 25px;
+}
+
+.recherche input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #4a2630;
+  font-size: 13px;
+}
+
+.tableConteneur {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.table th {
+  padding: 14px 16px;
+  color: #805c62;
+  background: #fffaf5;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.table td {
+  padding: 14px 16px;
+  border-top: 1px solid #f4ecea;
+}
+
+.table tbody tr:hover {
+  background: #fffdf8;
+}
+
+.numero {
+  display: inline-block;
+  padding: 6px 8px;
+  color: #9c1f37;
+  background: #fff0e8;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.identite {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.identite strong {
+  color: #5e3039;
+}
+
+.identite small {
+  display: block;
+  margin-top: 3px;
+  color: #8c7378;
+  font-size: 10px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  background: linear-gradient(135deg, #ad2039, #d9a12b);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.piedListe {
+  padding: 14px 20px;
+  color: #8c7378;
+  background: #fffdf9;
+  border-top: 1px solid #f3e9e7;
+  font-size: 12px;
+}
+
+/* =========================================
+   ETAT VIDE
+========================================= */
+
+.etatVide {
+  padding: 45px 18px;
+  text-align: center;
+  color: #8c7378;
+  font-size: 13px;
+}
+
+.etatVide strong {
+  display: block;
+  margin-top: 12px;
+  color: #7f172d;
+}
+
+.etatVide p {
+  margin: 8px 0 16px;
+}
+
+.videIcone {
+  margin: 0 auto;
+}
+
+/* =========================================
+   MESSAGES
+========================================= */
+
+.succes,
+.erreur {
+  margin: 12px 16px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.succes {
+  color: #17643a;
+  background: #eaf8ef;
+  border: 1px solid #b9e5c8;
+}
+
+.erreur {
+  color: #9b1d32;
+  background: #fff0f0;
+  border: 1px solid #f2c7cc;
+}
+
+/* =========================================
+   ARRIERE-PLAN DU FORMULAIRE
+========================================= */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  background: rgb(43 16 24 / 56%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+/* =========================================
+   FENETRE DU FORMULAIRE
+   Dimensions : 9 cm x 11 cm
+========================================= */
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 9cm;
+  height: 11cm;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  background: linear-gradient(145deg, #fffdf7, #fff6e7);
+  border: 2px solid #d6a92f;
+  border-radius: 19px;
+  box-shadow:
+    0 0 0 4px rgb(255 198 41 / 15%),
+    0 24px 70px rgb(25 7 12 / 30%);
+  animation: apparition 0.22s ease-out;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   EN-TETE DU FORMULAIRE
+========================================= */
+
+.modalEntete {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  padding: 12px;
+  background: linear-gradient(110deg, #fff0cf, #fffaf0);
+  border-bottom: 1px solid #efdca8;
+}
+
+.modalIcone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #ad2039, #7f172d);
+  box-shadow: 0 4px 10px #ad20392e;
+}
+
+.modalTitre {
+  min-width: 0;
+  flex: 1;
+}
+
+.modalTitre h2 {
+  margin: 0;
+  color: #8b1d33;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.modalTitre p {
+  margin: 4px 0 0;
+  color: #92776b;
+  font-size: 10px;
+}
+
+.fermer {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #e7c7bb;
+  border-radius: 50%;
+  background: #fff;
+  color: #ad2039;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fermer:hover {
+  background: #ad2039;
+  color: #fff;
+}
+
+/* =========================================
+   FORMULAIRE ET CHAMPS
+========================================= */
+
+.formulaire {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.modalCorps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: start;
+  gap: 9px 10px;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modalCorps label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: #792039;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.modalCorps input,
+.modalCorps select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 6px 8px;
+  border: 1px solid #e4cbb8;
+  border-radius: 8px;
+  outline: none;
+  background: rgb(255 255 255 / 92%);
+  color: #4a2630;
+  font-family: inherit;
+  font-size: 11px;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.modalCorps textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 65px;
+  max-height: 110px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid #e4cbb8;
+  border-radius: 8px;
+  outline: none;
+  background: rgb(255 255 255 / 92%);
+  color: #4a2630;
+  font-family: inherit;
+  font-size: 11px;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.modalCorps input:focus,
+.modalCorps select:focus,
+.modalCorps textarea:focus {
+  border-color: #ad2039;
+  box-shadow: 0 0 0 3px rgb(173 32 57 / 10%);
+}
+
+.modalCorps input::placeholder,
+.modalCorps textarea::placeholder {
+  color: #b39a98;
+  font-size: 10px;
+}
+
+/* Observation et recommandations sur toute la largeur */
+
+.modalCorps .pleineLargeur {
+  grid-column: 1 / -1;
+}
+
+/* Message d'erreur dans le formulaire */
+
+.modalCorps .erreur {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* =========================================
+   PIED DU FORMULAIRE
+========================================= */
+
+.modalPied {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+  background: #fffaf0;
+  border-top: 1px solid #efdca8;
+}
+
+.modalPied .boutonPrincipal {
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.boutonAnnuler {
+  padding: 9px 11px;
+  border: 1px solid #e5d0c5;
+  border-radius: 9px;
+  background: #fff;
+  color: #7d4b53;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boutonAnnuler:hover {
+  background: #fff1e9;
+}
+
+/* =========================================
+   BOUTON DETAILS
+========================================= */
+
+.boutonDetails {
+  padding: 7px 13px;
+  border: 1px solid #e4cbb8;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #ad2039;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boutonDetails:hover {
+  background: #ad2039;
+  color: #fff;
+}
+
+/* =========================================
+   FENETRE DES DETAILS MEDICAUX
+========================================= */
+
+.modalDetail {
+  display: flex;
+  flex-direction: column;
+  width: 9cm;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  background: linear-gradient(145deg, #fffdf7, #fff6e7);
+  border: 2px solid #d6a92f;
+  border-radius: 19px;
+  box-shadow:
+    0 0 0 4px rgb(255 198 41 / 15%),
+    0 24px 70px rgb(25 7 12 / 30%);
+}
+
+.details {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  color: #4a2630;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.details p {
+  padding-bottom: 9px;
+  margin: 0 0 10px;
+  border-bottom: 1px solid #f0e5e3;
+  overflow-wrap: anywhere;
+}
+
+.details strong {
+  color: #8b1d33;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+  .page {
+    padding: 16px 12px;
+  }
+
+  .introduction,
+  .listeEntete {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .introduction .boutonPrincipal {
+    align-self: flex-start;
+  }
+
+  .recherche {
+    width: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .modalCorps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modalCorps .pleineLargeur {
+    grid-column: 1;
+  }
+
+  .modal {
+    width: 9cm;
+  }
+}

@@ -1,78 +1,122 @@
 
 import Link from "next/link";
+import { prisma } from "../../../lib/prisma";
 
-const statistiques = [
-  {
-    titre: "Bénéficiaires",
-    valeur: "—",
-    description: "Nombre total de bénéficiaires",
-    symbole: "♙",
-    href: "/admin/beneficiaires",
-  },
-  {
-    titre: "Utilisateurs",
-    valeur: "—",
-    description: "Comptes du personnel",
-    symbole: "♧",
-    href: "/admin/utilisateurs",
-  },
-  {
-    titre: "Nouveaux cas",
-    valeur: "—",
-    description: "Cas sanitaires à examiner",
-    symbole: "✚",
-    href: "/admin/consultations",
-  },
-  {
-    titre: "Rendez-vous",
-    valeur: "—",
-    description: "Rendez-vous programmés",
-    symbole: "▣",
-    href: "/admin/rendez-vous",
-  },
-];
+export const dynamic = "force-dynamic";
 
-export default function TableauDeBordPage() {
+export default async function TableauDeBordPage() {
+  const debutJour = new Date();
+  debutJour.setHours(0, 0, 0, 0);
+
+  const [
+    totalBeneficiaires,
+    totalUtilisateurs,
+    nouveauxCas,
+    rendezVousProgrammes,
+  ] = await Promise.all([
+    prisma.beneficiaire.count({
+      where: { statut: "ACTIF" },
+    }),
+
+    prisma.utilisateur.count({
+      where: { actif: true },
+    }),
+
+    prisma.casSanitaire.count({
+      where: { statut: "NOUVEAU" },
+    }),
+
+    prisma.rendezVous.count({
+      where: {
+        statut: "PLANIFIE",
+        dateHeure: { gte: debutJour },
+      },
+    }),
+  ]);
+
+  const statistiques = [
+    {
+      titre: "Bénéficiaires",
+      valeur: totalBeneficiaires,
+      description: "Bénéficiaires actifs",
+      symbole: "♙",
+      href: "/admin/beneficiaires",
+    },
+    {
+      titre: "Utilisateurs",
+      valeur: totalUtilisateurs,
+      description: "Comptes du personnel actifs",
+      symbole: "♧",
+      href: "/admin/utilisateurs",
+    },
+    {
+      titre: "Nouveaux cas",
+      valeur: nouveauxCas,
+      description: "Cas sanitaires à examiner",
+      symbole: "✚",
+      href: "/admin/consultations",
+    },
+    {
+      titre: "Rendez-vous",
+      valeur: rendezVousProgrammes,
+      description: "Rendez-vous programmés à venir",
+      symbole: "▣",
+      href: "/admin/rendez-vous",
+    },
+  ];
+
   return (
-    <main
+    <div
       style={{
-        padding: "30px",
+        width: "100%",
+        maxWidth: "100%",
         minWidth: 0,
+        margin: 0,
+        padding: 0,
+        color: "#4A2630",
+        overflowWrap: "anywhere",
       }}
     >
-      <header
+      <section
         style={{
-          background: "#12304a",
-          color: "#ffffff",
-          padding: "26px 28px",
-          borderRadius: "14px",
-          borderLeft: "6px solid #14b8a6",
-          marginBottom: "18px",
-          boxShadow: "0 5px 16px rgba(15, 23, 42, 0.12)",
+          width: "100%",
+          padding: "clamp(16px, 3vw, 28px)",
+          borderRadius: 14,
+          border: "1px solid #E6C66B",
+          borderLeft: "6px solid #AD2039",
+          background: "#FFF8E7",
+          marginBottom: 18,
+          boxSizing: "border-box",
         }}
       >
-        <h1 style={{ margin: 0, fontSize: "28px", fontWeight: 700 }}>
+        <h1
+          style={{
+            margin: 0,
+            color: "#AD2039",
+            fontSize: "clamp(22px, 3vw, 30px)",
+          }}
+        >
           Espace administrateur
         </h1>
-      </header>
+      </section>
 
       <section
         style={{
-          background: "#ffffff",
-          padding: "26px 28px",
-          borderRadius: "14px",
-          border: "1px solid #cbd5e1",
-          borderLeft: "6px solid #14b8a6",
-          marginBottom: "30px",
-          boxShadow: "0 4px 14px rgba(15, 23, 42, 0.06)",
+          width: "100%",
+          padding: "clamp(16px, 3vw, 28px)",
+          borderRadius: 14,
+          border: "1px solid #E6C66B",
+          background: "#FFFFFF",
+          marginBottom: 28,
+          boxSizing: "border-box",
         }}
       >
         <h2
           style={{
             margin: 0,
-            fontSize: "23px",
+            fontSize: "clamp(18px, 2.5vw, 24px)",
             lineHeight: 1.5,
-            color: "#12304a",
+            color: "#AD2039",
           }}
         >
           Bienvenue dans votre espace administrateur
@@ -81,22 +125,22 @@ export default function TableauDeBordPage() {
         <p
           style={{
             margin: "12px 0 0",
-            color: "#64748b",
-            fontSize: "15px",
+            color: "#72535A",
+            fontSize: 15,
             lineHeight: 1.8,
           }}
         >
-          Gérez les utilisateurs et supervisez le système de suivi
-          sanitaire des bénéficiaires depuis cet espace.
+          Gérez les utilisateurs et supervisez le suivi sanitaire
+          des bénéficiaires depuis cet espace.
         </p>
       </section>
 
-      <section>
+      <section style={{ width: "100%", minWidth: 0 }}>
         <h2
           style={{
-            fontSize: "20px",
-            marginBottom: "18px",
-            color: "#12304a",
+            fontSize: 20,
+            marginBottom: 16,
+            color: "#AD2039",
           }}
         >
           Vue générale
@@ -105,8 +149,11 @@ export default function TableauDeBordPage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-            gap: "18px",
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(min(100%, 210px), 1fr))",
+            gap: 16,
+            width: "100%",
+            minWidth: 0,
           }}
         >
           {statistiques.map((stat) => (
@@ -115,13 +162,16 @@ export default function TableauDeBordPage() {
               href={stat.href}
               style={{
                 display: "block",
-                background: "#ffffff",
-                padding: "22px",
-                borderRadius: "12px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-                borderLeft: "4px solid #14b8a6",
+                minWidth: 0,
+                padding: 20,
+                borderRadius: 12,
+                background: "#FFFFFF",
+                border: "1px solid #E6C66B",
+                borderLeft: "4px solid #AD2039",
                 textDecoration: "none",
-                color: "#12304a",
+                color: "#4A2630",
+                boxSizing: "border-box",
+                overflowWrap: "anywhere",
               }}
             >
               <div
@@ -129,27 +179,37 @@ export default function TableauDeBordPage() {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  gap: "10px",
+                  gap: 8,
+                  minWidth: 0,
                 }}
               >
                 <h3
                   style={{
-                    fontSize: "15px",
-                    color: "#64748b",
+                    fontSize: 15,
+                    color: "#72535A",
                     margin: 0,
                   }}
                 >
                   {stat.titre}
                 </h3>
 
-                <span style={{ fontSize: "25px" }}>{stat.symbole}</span>
+                <span
+                  style={{
+                    fontSize: 23,
+                    color: "#AD2039",
+                    flexShrink: 0,
+                  }}
+                >
+                  {stat.symbole}
+                </span>
               </div>
 
               <p
                 style={{
-                  fontSize: "30px",
-                  fontWeight: "bold",
-                  margin: "18px 0 8px",
+                  fontSize: 28,
+                  fontWeight: 700,
+                  margin: "16px 0 8px",
+                  color: "#AD2039",
                 }}
               >
                 {stat.valeur}
@@ -157,9 +217,10 @@ export default function TableauDeBordPage() {
 
               <p
                 style={{
-                  fontSize: "13px",
-                  color: "#64748b",
+                  fontSize: 13,
+                  color: "#72535A",
                   margin: 0,
+                  lineHeight: 1.6,
                 }}
               >
                 {stat.description}
@@ -169,12 +230,12 @@ export default function TableauDeBordPage() {
         </div>
       </section>
 
-      <section style={{ marginTop: "32px" }}>
+      <section style={{ marginTop: 28, minWidth: 0 }}>
         <h2
           style={{
-            fontSize: "20px",
-            marginBottom: "18px",
-            color: "#12304a",
+            fontSize: 20,
+            marginBottom: 14,
+            color: "#AD2039",
           }}
         >
           À retenir
@@ -182,19 +243,21 @@ export default function TableauDeBordPage() {
 
         <div
           style={{
-            background: "#ffffff",
-            border: "1px solid #e2e8f0",
-            borderRadius: "12px",
-            padding: "22px",
-            color: "#64748b",
+            width: "100%",
+            minWidth: 0,
+            background: "#FFF8E7",
+            border: "1px solid #E6C66B",
+            borderRadius: 12,
+            padding: 20,
+            color: "#72535A",
             lineHeight: 1.8,
+            boxSizing: "border-box",
           }}
         >
-          Les statistiques seront reliées à la base de données afin
-          d’afficher les nombres réels de bénéficiaires, d’utilisateurs,
-          de nouveaux cas et de rendez-vous.
+          Les statistiques sont récupérées directement depuis
+          la base de données de Gestion sanitaire.
         </div>
       </section>
-    </main>
+    </div>
   );
 }

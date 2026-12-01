@@ -61,3 +61,17 @@ next-env.d.ts
 /test-prisma.ts
 /test-prisma.cjs
 /lib/test-prisma.cjs
+
+# Sauvegardes locales à ne pas envoyer sur GitHub
+/prisma/migrations_ancien_backup_20261113/
+/route-ancien-sauvegarde.txt
+/route-parametres.txt
+
+# Scripts locaux de gestion des comptes
+/scripts/
+
+# Fichiers temporaires de sauvegarde du code
+*.bak
+*.bak2
+*.bak3
+*.bloquee.bak

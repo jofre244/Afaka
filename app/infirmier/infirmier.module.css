@@ -1,0 +1,971 @@
+
+/* =========================================================
+   AFAKA — ESPACE INFIRMIER
+   Sidebar immobile + défilement unique dans la partie droite
+   ========================================================= */
+
+.espace {
+  --rouge: #ad2039;
+  --rouge-fonce: #83172c;
+  --jaune: #ffc629;
+  --creme: #fffaf0;
+  --texte: #30251f;
+  --texte-doux: #766b63;
+
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--texte);
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--creme);
+}
+
+/* =========================================================
+   SIDEBAR GAUCHE
+   ========================================================= */
+
+.sidebar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: 0 0 265px;
+  flex-direction: column;
+  width: 265px;
+  height: 100%;
+  min-height: 0;
+  padding: 25px 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(180deg, #ad2039 0%, #83172c 100%);
+  box-shadow: 5px 0 24px rgba(80, 20, 30, 0.16);
+}
+
+/* Logo et nom AFAKA */
+
+.logoTitre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 5px 25px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.logoSymbole {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  color: var(--rouge);
+  background: var(--jaune);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.logoTitre h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.logoTitre p {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Titre du menu */
+
+.titreMenu {
+  margin: 27px 9px 13px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Navigation */
+
+.navigation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: 7px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.navigation::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.lien {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 48px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.lien:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.13);
+  transform: translateX(3px);
+}
+
+.iconeLien {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  color: var(--jaune);
+}
+
+/* Partie basse du sidebar */
+
+.basSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: auto;
+  padding-top: 20px;
+  flex-shrink: 0;
+}
+
+.carteAide {
+  padding: 15px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.carteAideIcone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  color: var(--rouge);
+  background: var(--jaune);
+}
+
+.carteAide strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.carteAide p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.lienDeconnexion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 47px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 11px;
+  color: var(--jaune);
+  background: rgba(0, 0, 0, 0.10);
+  flex-shrink: 0;
+}
+
+.lienDeconnexion:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* =========================================================
+   PARTIE DROITE : SEUL CONTENEUR DE DÉFILEMENT
+   L'en-tête et le contenu défilent ensemble.
+   ========================================================= */
+
+.principal {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background:
+    radial-gradient(
+      circle at 90% 5%,
+      rgba(255, 198, 41, 0.12),
+      transparent 28%
+    ),
+    #fffaf0;
+  scrollbar-width: thin;
+  scrollbar-color: #c5a7a0 #f5e9df;
+}
+
+.principal::-webkit-scrollbar {
+  width: 9px;
+}
+
+.principal::-webkit-scrollbar-track {
+  background: #f5e9df;
+}
+
+.principal::-webkit-scrollbar-thumb {
+  border: 2px solid #f5e9df;
+  border-radius: 20px;
+  background: #c5a7a0;
+}
+
+.principal::-webkit-scrollbar-thumb:hover {
+  background: var(--rouge);
+}
+
+.principal::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 198, 41, 0.07);
+  content: "";
+  pointer-events: none;
+}
+
+.principal::after {
+  position: absolute;
+  z-index: -1;
+  bottom: 80px;
+  left: 0;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(173, 32, 57, 0.035);
+  content: "";
+  pointer-events: none;
+}
+
+/* =========================================================
+   EN-TÊTE
+   Il reste dans le flux normal : il défile avec le contenu.
+   ========================================================= */
+
+.entete {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  min-height: 92px;
+  padding: 19px 32px;
+  box-sizing: border-box;
+  border-bottom: 1px solid rgba(173, 32, 57, 0.09);
+  background: rgba(255, 255, 255, 0.82);
+  flex-shrink: 0;
+}
+
+.enteteTexte {
+  min-width: 0;
+}
+
+.surtitre {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--rouge);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.entete h1 {
+  margin: 0;
+  color: #38252a;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.enteteDroite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #74615e;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pastilleSante {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(173, 32, 57, 0.12);
+  border-radius: 13px;
+  color: var(--rouge);
+  background: #fff3d1;
+}
+
+/* =========================================================
+   CONTENU DES PAGES
+   ========================================================= */
+
+.contenu {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+/* Bloc de bienvenue du tableau de bord */
+
+.bienvenue {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 190px;
+  margin-bottom: 30px;
+  padding: 30px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(255, 198, 41, 0.55);
+  border-radius: 20px;
+  background: linear-gradient(115deg, #fff1c5 0%, #fffaf0 58%, #ffffff 100%);
+  box-shadow:
+    0 10px 28px rgba(112, 65, 40, 0.07),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.72);
+}
+
+.bienvenue::after {
+  position: absolute;
+  top: -65px;
+  right: -45px;
+  width: 230px;
+  height: 230px;
+  border: 25px solid rgba(255, 198, 41, 0.13);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.badgeBienvenue {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 13px;
+  padding: 7px 12px;
+  border: 1px solid rgba(173, 32, 57, 0.12);
+  border-radius: 30px;
+  color: var(--rouge);
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.bienvenue h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 10px;
+  color: var(--rouge-fonce);
+  font-size: clamp(21px, 3vw, 29px);
+  font-weight: 850;
+}
+
+.bienvenue p {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  margin: 0;
+  color: #75645b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Titres des sections */
+
+.titreSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 28px 0 17px;
+}
+
+.titreSection h2 {
+  margin: 0;
+  color: #39272a;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.titreSection p {
+  margin: 5px 0 0;
+  color: var(--texte-doux);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Grille des cartes */
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Cartes */
+
+.carte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 180px;
+  padding: 21px;
+  box-sizing: border-box;
+  border: 1px solid rgba(173, 32, 57, 0.11);
+  border-radius: 17px;
+  color: var(--texte);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 20px rgba(70, 40, 30, 0.055);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.carte:hover {
+  transform: translateY(-4px);
+  border-color: rgba(173, 32, 57, 0.3);
+  box-shadow: 0 12px 27px rgba(70, 40, 30, 0.10);
+}
+
+.carteIcone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 47px;
+  height: 47px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 198, 41, 0.5);
+  border-radius: 14px;
+  color: var(--rouge);
+  background: #fff3d1;
+}
+
+.carte h3 {
+  margin: 0 0 8px;
+  color: #39272a;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.carte p {
+  margin: 0;
+  color: #81736c;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.carteBas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 17px;
+}
+
+.fleche {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--rouge);
+  font-size: 16px;
+  transition: transform 0.2s ease;
+}
+
+.carte:hover .fleche {
+  transform: translateX(4px);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #76645e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.infoIcone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--rouge);
+  background: #fff3d1;
+}
+
+/* =========================================================
+   RESPONSIVE — TABLETTES
+   ========================================================= */
+
+@media (max-width: 1100px) {
+  .sidebar {
+    flex-basis: 235px;
+    width: 235px;
+  }
+
+  .contenu {
+    padding: 23px;
+  }
+
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entete {
+    padding-right: 23px;
+    padding-left: 23px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE — TÉLÉPHONES
+   Sur petit écran, le menu passe au-dessus du contenu.
+   ========================================================= */
+
+@media (max-width: 760px) {
+  .espace {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .sidebar {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 16px;
+    overflow: visible;
+  }
+
+  .logoTitre {
+    padding-bottom: 15px;
+  }
+
+  .titreMenu {
+    margin-top: 17px;
+  }
+
+  .navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 0 0 auto;
+    min-height: 0;
+    gap: 7px;
+    overflow: visible;
+  }
+
+  .lien {
+    min-width: 0;
+    min-height: 43px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .iconeLien {
+    flex-basis: 23px;
+    width: 23px;
+    height: 23px;
+  }
+
+  .basSidebar {
+    margin-top: 15px;
+    padding-top: 0;
+  }
+
+  .carteAide {
+    display: none;
+  }
+
+  .principal {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .entete {
+    min-height: 75px;
+    padding: 15px 20px;
+  }
+
+  .entete h1 {
+    font-size: 19px;
+  }
+
+  .contenu {
+    padding: 20px;
+  }
+
+  .bienvenue {
+    min-height: 165px;
+    padding: 23px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE — PETITS TÉLÉPHONES
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .entete {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 15px;
+  }
+
+  .entete h1 {
+    font-size: 17px;
+  }
+
+  .enteteDroite {
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .pastilleSante {
+    width: 35px;
+    height: 35px;
+  }
+
+  .contenu {
+    padding: 15px;
+  }
+
+  .grille {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .bienvenue {
+    padding: 19px;
+  }
+
+  .bienvenue h2 {
+    font-size: 21px;
+  }
+
+  .titreSection h2 {
+    font-size: 16px;
+  }
+}
+/* ===== NOUVEAU DESIGN DE LA NAVBAR AFAKA ===== */
+
+.sidebar {
+  background: linear-gradient(160deg, #a51d36 0%, #76172b 100%);
+  box-shadow: 5px 0 25px rgba(80, 20, 30, 0.12);
+}
+
+.logoTitre {
+  padding: 5px 5px 27px;
+}
+
+.logoSymbole {
+  width: 52px;
+  height: 52px;
+  flex-basis: 52px;
+  border-radius: 16px;
+}
+
+.titreMenu {
+  margin-top: 30px;
+  margin-bottom: 16px;
+  font-size: 10px;
+  letter-spacing: 1.7px;
+}
+
+.navigation {
+  gap: 9px;
+}
+
+.lien {
+  min-height: 47px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.lien:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateX(3px);
+}
+
+/* Menu actuellement sélectionné */
+
+.lienActif {
+  color: #ffffff;
+  background: rgba(255, 198, 41, 0.17);
+  border-color: rgba(255, 198, 41, 0.38);
+  box-shadow: inset 3px 0 0 #ffc629;
+}
+
+.lienActif .iconeLien {
+  color: #ffc629;
+}
+
+/* Déconnexion */
+
+.lienDeconnexion {
+  min-height: 49px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.lienDeconnexion:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+/* =========================================================
+   IDENTITE VISUELLE ADMIN — INFIRMIER ET STAGIAIRE
+   ========================================================= */
+
+/* Fond général */
+.espace {
+  background: #FFF8E7;
+  color: #4A2630;
+}
+
+/* Sidebar identique à celle de l'administrateur */
+.sidebar {
+  flex: 0 0 228px;
+  width: 228px;
+  padding: 18px 12px 14px;
+  color: #7E172A;
+  background: rgba(255, 248, 231, 0.97);
+  border-right: 1px solid #E6C66B;
+  box-shadow: 3px 0 18px rgba(74, 38, 48, 0.04);
+}
+
+/* Logo et nom AFAKA */
+.logoTitre {
+  align-items: center;
+  gap: 10px;
+  padding: 2px 7px 0;
+  border-bottom: none;
+}
+
+.logoTitre h2 {
+  color: #AD2039;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+
+.logoTitre p {
+  margin-top: 4px;
+  color: #8B6A19;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Titre du menu */
+.titreMenu {
+  margin: 17px 10px 9px;
+  color: #987A7F;
+  font-size: 10px;
+  letter-spacing: 1.1px;
+}
+
+/* Navigation */
+.navigation {
+  gap: 5px;
+}
+
+.lien {
+  min-height: 42px;
+  padding: 9px 11px;
+  gap: 11px;
+  border-radius: 10px;
+  color: #6E3440;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lien:hover {
+  color: #AD2039;
+  background: rgba(230, 198, 107, 0.20);
+  border-color: transparent;
+  transform: none;
+}
+
+/* Icônes */
+.iconeLien {
+  color: #AD2039;
+}
+
+/* Menu sélectionné */
+.lienActif {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #AD2039, #86172C);
+  border: 1px solid rgba(230, 198, 107, 0.8);
+  box-shadow: 0 4px 10px rgba(173, 32, 57, 0.15);
+}
+
+.lienActif:hover {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #AD2039, #86172C);
+}
+
+.lienActif .iconeLien {
+  color: #FFD66B;
+}
+
+/* Zone de déconnexion */
+.basSidebar {
+  padding-top: 16px;
+  gap: 12px;
+}
+
+.lienDeconnexion {
+  min-height: 47px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 8px;
+  color: #FFFFFF;
+  background: #AD2039;
+}
+
+.lienDeconnexion:hover {
+  background: #83172C;
+}
+
+/* Fond photographique comme dans l'espace ADMIN */
+.principal {
+  background:
+    url("/fond-afaka.jpg") center center / cover no-repeat;
+  scrollbar-color: #C5A7A0 #F5E9DF;
+}
+
+/* Suppression des décorations précédentes */
+.principal::before,
+.principal::after {
+  display: none;
+}
+
+/* Headbar */
+.entete {
+  min-height: 62px;
+  padding: 10px 20px;
+  gap: 10px;
+  background: rgba(255, 248, 231, 0.94);
+  border-bottom: 1px solid #E6C66B;
+  box-shadow: 0 3px 12px rgba(74, 38, 48, 0.04);
+}
+
+.surtitre {
+  color: #8B6A19;
+}
+
+.entete h1 {
+  color: #AD2039;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.enteteDroite {
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid #E6C66B;
+  border-radius: 20px;
+  color: #FFFFFF;
+  background: #AD2039;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pastilleSante {
+  width: 22px;
+  height: 22px;
+  border: none;
+  color: #FFD66B;
+  background: transparent;
+}
+
+/* Contenu des pages */
+.contenu {
+  background: transparent;
+}
+/* Bouton de déconnexion aligné comme dans ADMIN */

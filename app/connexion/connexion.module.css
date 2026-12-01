@@ -48,7 +48,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+ justify-content: center;
   gap: 0;
+  margin: 0 auto;
 }
 
 
@@ -108,9 +110,14 @@
   padding: 14px;
 
   background: rgba(255, 255, 255, 0.97);
-  border: 2px solid var(--jaune);
+  border: 2px solid #d4a017;
   border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(70, 20, 30, 0.20);
+  box-shadow:
+  inset 0 0 0 3px rgba(255, 255, 255, 0.9),
+  inset 0 0 0 5px rgba(212, 160, 23, 0.75),
+  0 0 0 2px #ffe9a0,
+  0 0 18px 5px rgba(212, 160, 23, 0.4),
+  0 10px 28px rgba(90, 50, 0, 0.16);
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -147,7 +154,7 @@
   flex-shrink: 0;
 }
 
-/* Champs de connexion : modèle de couleurs numéro 1 */
+/* Champs de connexion : modÃ¨le de couleurs numÃ©ro 1 */
 .champAvecIcone {
   display: flex;
   align-items: center;
@@ -166,7 +173,7 @@
     border-color 0.2s ease;
 }
 
-/* Icônes SVG entièrement rouges */
+/* IcÃ´nes SVG entiÃ¨rement rouges */
 .iconeChamp {
   display: block;
   flex-shrink: 0;
@@ -193,7 +200,7 @@
   font-family: inherit;
 }
 
-/* Couleur du texte indicatif si un placeholder est ajouté */
+/* Couleur du texte indicatif si un placeholder est ajoutÃ© */
 .champAvecIcone input::placeholder {
   color: #bd1725;
   opacity: 0.75;
@@ -205,7 +212,7 @@
   box-shadow: 0 0 0 3px rgba(189, 23, 37, 0.18);
 }
 
-/* Évite le fond blanc ou bleu de l'autocomplétion */
+/* Ã‰vite le fond blanc ou bleu de l'autocomplÃ©tion */
 .champAvecIcone input:-webkit-autofill,
 .champAvecIcone input:-webkit-autofill:hover,
 .champAvecIcone input:-webkit-autofill:focus {
@@ -258,7 +265,7 @@
   border-radius: 12px;
 }
 
-/* Icônes rouges */
+/* IcÃ´nes rouges */
 .iconeChamp {
   color: #bd1725;
 }
@@ -278,12 +285,12 @@
   gap: 8px;
   margin-top: 3px;
   padding: 8px;
-  border: none;
+  border: 2px solid #8f142b;
   border-radius: 8px;
-  background: var(--rouge);
-  color: white;
+  background: #ad2039;
+  color: #ffffff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 900;
   cursor: pointer;
 }
 
@@ -354,6 +361,7 @@
 
 
 
+
 @media (max-width: 600px) {
   .page {
     padding: 8px 8px 30px;
@@ -377,21 +385,23 @@
     font-size: clamp(34px, 9vw, 44px);
     letter-spacing: 1px;
   }
+}
 
-  .formulaire {
-    width: 7cm;
-    min-width: 7cm;
-    height: 9cm;
-    min-height: 9cm;
-    padding: 12px;
-    gap: 8px;
-  }
+/* Dimensions du formulaire de connexion */
+.formulaire {
+  box-sizing: border-box;
+  width: 7cm;
+  height: 9cm;
+  min-width: 0;
+  max-width: 100%;
+}
 
-  .signature {
-    margin-top: 12px;
-  }
-
-  .signature h1 {
-    font-size: 34px;
-  }
+/* Empêcher les champs de dépasser horizontalement */
+.formulaire input,
+.formulaire select,
+.formulaire textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }

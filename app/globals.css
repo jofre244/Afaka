@@ -1,8 +1,27 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Palette officielle AFAKA */
+  --rouge-afaka: #AD2039;
+  --rouge-fonce-afaka: #83172C;
+  --jaune-afaka: #FFC629;
+  --creme-afaka: #FFFAF0;
+  --blanc-afaka: #FFFFFF;
+  --texte-afaka: #30251F;
+  --texte-secondaire-afaka: #766B63;
+
+  /* Variables communes et compatibilité avec les anciens CSS */
+  --rouge: var(--rouge-afaka);
+  --rouge-fonce: var(--rouge-fonce-afaka);
+  --jaune: var(--jaune-afaka);
+  --creme: var(--creme-afaka);
+  --texte: var(--texte-afaka);
+  --texte-doux: var(--texte-secondaire-afaka);
+
+  /* Variables utilisées par Tailwind et le body */
+  --background: var(--creme-afaka);
+  --foreground: var(--texte-afaka);
 }
 
 @theme inline {
@@ -12,15 +31,33 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
